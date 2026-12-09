@@ -39,8 +39,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(node -p "require('./package.json').version")
-          sha=$(git rev-parse HEAD)
-          sed -n '2,/^## /{ /^## /!p; }' docs/RELEASE.md > notes.txt
+          tag="v$version"
+          test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha)" = "$(git rev-parse HEAD)"
           cd installers
           sha256sum *.exe *.dmg *.AppImage *.deb > SHA256SUMS.txt
-          gh release create "v$version" --target "$sha" --title "Codex-Anywhere v$version" --notes-file ../notes.txt --latest *.exe *.dmg *.AppImage *.deb SHA256SUMS.txt
+          gh release upload "$tag" *.exe *.dmg *.AppImage *.deb SHA256SUMS.txt --clobber
