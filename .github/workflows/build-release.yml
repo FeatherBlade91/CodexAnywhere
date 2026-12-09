@@ -32,7 +32,11 @@ jobs:
       - if: runner.os != 'Linux'
         run: node tests/packaged.mjs
       - if: runner.os == 'Linux'
-        run: xvfb-run -a bash scripts/test-linux.sh node tests/packaged.mjs
+        run: |
+          sudo apt-get install -y ./dist/*.deb
+          executable=$(readlink -f "$(command -v codex-anywhere)")
+          export BRIDGE_PACKAGE_DIR=$(dirname "$executable")
+          xvfb-run -a bash scripts/test-linux.sh node tests/packaged.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: release-${{ runner.os }}
