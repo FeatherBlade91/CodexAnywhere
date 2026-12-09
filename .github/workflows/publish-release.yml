@@ -1,0 +1,46 @@
+name: Publish desktop release
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Build desktop release run on main
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Identify verified build
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
+          sha=$(jq -er 'select(.path == ".github/workflows/build-release.yml" and .head_branch == "main" and .event == "workflow_dispatch" and .conclusion == "success") | .head_sha' <<< "$run")
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.build.outputs.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          pattern: release-*
+          merge-multiple: true
+          path: installers
+      - name: Publish verified installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          sha=$(git rev-parse HEAD)
+          sed -n '2,/^## /{ /^## /!p; }' docs/RELEASE.md > notes.txt
+          cd installers
+          sha256sum *.exe *.dmg *.AppImage *.deb > SHA256SUMS.txt
+          gh release create "v$version" --target "$sha" --title "Codex-Anywhere v$version" --notes-file ../notes.txt --latest *.exe *.dmg *.AppImage *.deb SHA256SUMS.txt
