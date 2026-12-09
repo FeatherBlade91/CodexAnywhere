@@ -60,7 +60,10 @@ export function createGateway({ apiKey, client, request, listModels, autoLogin =
         try { body = JSON.parse(Buffer.concat(chunks).toString()); } catch { throw Object.assign(new Error('Invalid JSON'), { status: 400 }); }
         if (!body || typeof body !== 'object' || Array.isArray(body) || typeof body.model !== 'string' || !body.model.trim() || (body.stream !== undefined && typeof body.stream !== 'boolean')) throw Object.assign(new Error('A model and valid request object are required'), { status: 400 });
         payload = chat ? chatPayload(body) : { ...body };
-        if (!chat && payload.input === undefined) throw Object.assign(new Error('input is required'), { status: 400 });
+        if (!chat) {
+          if (typeof payload.input === 'string') payload.input = [{ role: 'user', content: payload.input }];
+          if (!Array.isArray(payload.input)) throw Object.assign(new Error('input must be a string or an array'), { status: 400 });
+        }
         payload.stream = true;
         payload.store = false;
       }

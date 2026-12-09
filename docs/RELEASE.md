@@ -1,3 +1,9 @@
+## v1.0.6
+
+- 在接入指南的 Python 示例中切换 Chat Completions 和 Responses。两种调用共用本机地址和 API 密钥，复制时自动填入当前密钥。
+- Responses 支持直接传入文本或传入消息列表，支持普通返回和流式输出。
+- Windows x64、macOS Apple Silicon（内测版）和 Linux x64 使用同一份源码。Mac 使用 ad-hoc 签名，尚未公证。
+
 ## v1.0.5 — 2026-11-15
 
 - 更新首页标题为「用 GPT 订阅合规获取纯净 API」，同步繁体和英文。

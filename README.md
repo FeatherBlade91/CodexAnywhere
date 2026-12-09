@@ -107,7 +107,7 @@ npm run test:desktop     # 桌面界面测试
 npm run dist             # 构建 Windows 桌面安装包
 ```
 
-安装包名称为 `Codex-Anywhere-Setup-1.0.5-x64.exe`。本地构建不会自动发布 Release。在线测试需要自己的授权账号并消耗订阅额度，分享结果前请脱敏。
+安装包名称为 `Codex-Anywhere-Setup-1.0.6-x64.exe`。本地构建不会自动发布 Release。在线测试需要自己的授权账号并消耗订阅额度，分享结果前请脱敏。
 
 开发约定和测试隔离见 [CONTRIBUTING.md](docs/CONTRIBUTING.md)。请保留[第三方声明](docs/THIRD-PARTY-NOTICES.md)、[项目许可](LICENSE)及 [OpenAI Devkit 许可](vendor/siwc/LICENSE)。
 
@@ -132,7 +132,7 @@ node tests/packaged.mjs
 
 打开生成的 DMG，将应用拖入 Applications 后启动。数据保存在 `~/Library/Application Support/CodexAnywhere`；登录凭据由系统钥匙串保护。关闭窗口后服务继续在菜单栏运行，点击 Dock 图标可重新打开，Cmd+Q 完全退出。
 
-Mac 仍为内测版，下载 [Mac 内测 Release](https://github.com/FeatherBlade91/CodexAnywhere/releases/tag/v1.0.5)。分发签名、公证及测试范围见 [macOS 开发说明](docs/MACOS.md)。
+Mac 仍为内测版，下载 [Mac 内测 Release](https://github.com/FeatherBlade91/CodexAnywhere/releases/tag/v1.0.6)。分发签名、公证及测试范围见 [macOS 开发说明](docs/MACOS.md)。
 
 ## Linux 桌面版
 
@@ -146,4 +146,4 @@ bash scripts/test-linux.sh
 bash scripts/test-linux.sh node tests/packaged.mjs
 ```
 
-Ubuntu 可安装 `dist/Codex-Anywhere-1.0.5-linux-amd64.deb`；AppImage 需赋予执行权限。登录需要已解锁的 GNOME Keyring 或 KWallet，数据默认存放在 `~/.local/share/CodexAnywhere`。WSL 需要 WSLg 和 D-Bus/密钥环会话。安装依赖、启动与测试范围见 [Linux 使用说明](docs/LINUX.md)。
+Ubuntu 可安装 `dist/Codex-Anywhere-1.0.6-linux-amd64.deb`；AppImage 需赋予执行权限。登录需要已解锁的 GNOME Keyring 或 KWallet，数据默认存放在 `~/.local/share/CodexAnywhere`。WSL 需要 WSLg 和 D-Bus/密钥环会话。安装依赖、启动与测试范围见 [Linux 使用说明](docs/LINUX.md)。

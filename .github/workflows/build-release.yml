@@ -1,0 +1,44 @@
+name: Build desktop release
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: dist
+          - os: macos-latest
+            target: dist:mac:preview
+          - os: ubuntu-24.04
+            target: dist:linux
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --registry=https://registry.npmjs.org --replace-registry-host=always
+      - run: npm test
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb dbus-x11 gnome-keyring libsecret-1-0 libgtk-3-0t64 libasound2t64 libfuse2t64
+      - run: npm run ${{ matrix.target }}
+      - if: runner.os != 'Linux'
+        run: node tests/packaged.mjs
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a bash scripts/test-linux.sh node tests/packaged.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.AppImage
+            dist/*.deb

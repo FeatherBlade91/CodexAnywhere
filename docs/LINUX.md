@@ -14,7 +14,7 @@ sudo apt-get install -y libgtk-3-0t64 libnss3 libasound2t64 libgbm1 \
   libsecret-1-0 gnome-keyring dbus-x11 libfuse2t64
 npm ci
 npm run dist:linux
-sudo apt install ./dist/Codex-Anywhere-1.0.4-linux-amd64.deb
+sudo apt install ./dist/Codex-Anywhere-1.0.6-linux-amd64.deb
 codex-anywhere
 ```
 

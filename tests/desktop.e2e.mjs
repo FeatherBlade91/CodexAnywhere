@@ -103,10 +103,14 @@ test('Electron desktop: isolated IPC, unified service, settings, confirmation an
     await page.locator('#confirm-action').click();
     await page.waitForFunction(() => document.querySelector('#key-rotation').value==='24');
     await page.locator('.nav-item[data-page="guide"]').click();
-    assert.equal(await page.locator('#python-example').isVisible(), true);
+    await page.locator('#example-protocol').selectOption('responses');
+    const responsesExample = await page.locator('#python-example').textContent();
+    assert.ok(responsesExample.includes('client.responses.create('));
+    assert.ok(!responsesExample.includes(await page.locator('#api-key').inputValue()));
     await page.locator('#copy-python').click();
     await page.waitForFunction(() => document.querySelector('#notice').textContent.includes('含真实密钥'));
     const refreshedCode = await desktop.evaluate(({clipboard}) => clipboard.readText());
+    assert.ok(refreshedCode.includes('print(reply.output_text)'));
     assert.ok(refreshedCode.includes(await page.locator('#api-key').inputValue()));
     assert.ok(!refreshedCode.includes('isolated-desktop-test-key'));
     await desktop.evaluate(({clipboard}) => clipboard.clear());

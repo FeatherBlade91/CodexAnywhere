@@ -115,9 +115,10 @@ $('language').addEventListener('change', async () => {
   }
 });
 
+$('example-protocol').addEventListener('change', renderExample);
 function renderExample() {
   $('guide-base-url').textContent = state.baseURL || 'http://127.0.0.1:17863/v1';
-  const source = pythonExample(state.baseURL, t('粘贴上方本地 API 密钥'));
+  const source = pythonExample(state.baseURL, t('粘贴上方本地 API 密钥'), $('example-protocol').value);
   if ($('python-example').textContent !== source) highlightPython($('python-example'), source);
 }
 function renderGuideModels() {
@@ -140,7 +141,7 @@ $('guide-refresh-models').addEventListener('click', () => action(() => api('mode
 $('copy-python').addEventListener('click', () => action(async () => {
   const current = await api('status');
   if (!current?.apiKey) throw new Error(t('地址或密钥尚未就绪，请先启动服务。'));
-  await api('copy', pythonExample(current.baseURL, current.apiKey));
+  await api('copy', pythonExample(current.baseURL, current.apiKey, $('example-protocol').value));
 }, t('已复制代码（含真实密钥），请勿泄露。')));
 $('rotate-key').addEventListener('click', async () => {
   if (await confirmAction(t('刷新 API 密钥？'), t('旧密钥将立即失效，所有已接入应用都需要更新密钥或重新接入。'), t('刷新'))) {

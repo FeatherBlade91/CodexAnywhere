@@ -1,4 +1,15 @@
-export function pythonExample(baseURL, apiKey) {
+export function pythonExample(baseURL, apiKey, protocol = 'chat') {
+  const call = protocol === 'responses' ? `reply = client.responses.create(
+    model="gpt-6-luna",
+    input="Hello",
+    reasoning={"effort": "low"},
+)
+print(reply.output_text)` : `reply = client.chat.completions.create(
+    model="gpt-6-luna",
+    messages=[{"role": "user", "content": "Hello"}],
+    reasoning_effort="low",
+)
+print(reply.choices[0].message.content)`;
   return `from openai import OpenAI, DefaultHttpxClient
 
 client = OpenAI(
@@ -7,12 +18,7 @@ client = OpenAI(
     http_client=DefaultHttpxClient(trust_env=False, follow_redirects=False),
     max_retries=0,
 )
-reply = client.chat.completions.create(
-    model="gpt-6-luna",
-    messages=[{"role": "user", "content": "Hello"}],
-    reasoning_effort="low",
-)
-print(reply.choices[0].message.content)`;
+${call}`;
 }
 
 export function highlightPython(element, source) {

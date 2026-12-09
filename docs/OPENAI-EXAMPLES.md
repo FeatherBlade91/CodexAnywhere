@@ -21,6 +21,17 @@ reply = client.chat.completions.create(
 print(reply.choices[0].message.content)
 ```
 
+调用 `POST /v1/responses` 时，复用上面创建的 `client`，使用同一个 Base URL 和 API 密钥。
+
+```python
+reply = client.responses.create(
+    model="gpt-6.1-sol",
+    input="你好",
+    reasoning={"effort": "high"},
+)
+print(reply.output_text)
+```
+
 先安装依赖：`pip install openai`。主页示例会随实际服务地址、模型与支持档位更新。
 
 这段聊天代码会发送提示词并使用订阅额度；只想检查连接时，请使用软件中的连接测试按钮。

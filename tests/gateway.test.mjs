@@ -53,7 +53,7 @@ async function fixture(t, { tool = false, broken = false } = {}) {
       { type: 'response.output_item.added', output_index: 1, item: { type: 'function_call', call_id: 'call_1', name: 'weather', arguments: '' } },
       { type: 'response.function_call_arguments.delta', output_index: 1, delta: '{"city":"Tokyo"}' },
     ] : [{ type: 'response.output_text.delta', output_index: 0, content_index: 0, delta: 'Hello' }];
-    if (!broken) events.push({ type: 'response.completed', response: { id: 'resp_1', status: 'completed', output: [], usage: { input_tokens: 3, output_tokens: 2 } } });
+    if (!broken) events.push({ type: 'response.completed', response: { id: 'resp_1', object: 'response', status: 'completed', output: [], usage: { input_tokens: 3, output_tokens: 2 } } });
     return new Response(events.map(e => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(''));
   } });
   server.listen(0, '127.0.0.1'); await once(server, 'listening');
@@ -83,7 +83,8 @@ test('SDK tool stream uses contiguous indexes, usage and terminal finish reason'
 test('Responses API supports JSON and SSE with reconstructed output', async t => {
   const f = await fixture(t);
   const response = await f.sdk.responses.create({ model: 'test-model', input: 'Hi' });
-  assert.equal(response.output[0].content[0].text, 'Hello');
+  assert.equal(response.output_text, 'Hello');
+  assert.deepEqual(f.state().payload.input, [{ role: 'user', content: 'Hi' }]);
   const stream = await f.sdk.responses.create({ model: 'test-model', input: 'Hi', stream: true });
   const events = []; for await (const e of stream) events.push(e);
   assert.equal(events.at(-1).response.output[0].content[0].text, 'Hello');
